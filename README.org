@@ -4,7 +4,8 @@
 #+language: en
 #+options: toc:nil num:nil
 
-[[https://jointhefreeworld.org/ggg/dist/license-mit.svg]]    [[https://img.shields.io/badge/tests-303_passing-6f42c1.svg]]    [[https://img.shields.io/badge/WCAG_2.1-AA-2ea44f.svg]]    [[https://img.shields.io/badge/development-no_backend_needed-ff69b4.svg]]    [[https://img.shields.io/badge/stack-React_19_+_Vite_8_+_Tailwind_4-38bdf8.svg]]    [[https://img.shields.io/badge/i18n-8_languages_GNU_gettext-a86454.svg]]
+[[./badges/license-mit.svg]] [[./badges/tests-303-passing.svg]] [[./badges/wcag-2.1-aa.svg]] [[./badges/development-no-backend-needed.svg]] [[./badges/stack-react-vite-tailwind.svg]]
+[[./badges/i18n-eight-languages.svg]]
 
 #+attr_html: :width 160 :alt Symbanta Dashboard logo
 [[file:logo.svg]]
