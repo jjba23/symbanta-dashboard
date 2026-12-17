@@ -47,7 +47,10 @@ LABEL org.opencontainers.image.title="symbanta-dashboard" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${VERSION}"
 
-COPY packaging/container/nginx.conf /etc/nginx/conf.d/default.conf
+# The whole config, not a vhost: it has to move the pid and the temp paths to
+# /tmp and drop the `user` directive, because the image runs as the uid of
+# whoever starts it and the stock config wants root (see the file).
+COPY packaging/container/nginx.conf /etc/nginx/nginx.conf
 COPY --from=builder /src/dist /usr/share/nginx/html
 
 EXPOSE 50056
