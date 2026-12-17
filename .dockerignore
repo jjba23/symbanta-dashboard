@@ -1,0 +1,32 @@
+# The build context of Containerfile: the manifests, the sources and the
+# bundle's own server config.
+#
+# SPDX-License-Identifier: MIT
+# Copyright © Josep Bigorra <jjbigorra@gmail.com>
+
+.git
+.gitignore
+.dockerignore
+.github
+.envrc
+
+# Installed dependencies and build output: the image installs and builds its
+# own, from the lock file.
+node_modules
+dist
+coverage
+
+# `i18n/' and `mock-api/' stay: `vite.config.ts' imports the i18n and mock-api
+# Vite plugins from them, and `tsc -b' type-checks the tests that read them.
+docs
+badges
+reports
+*.log
+
+# Documents.
+README.org
+AGENTS.md
+AI_POLICY.md
+
+# The container's own description.
+Containerfile

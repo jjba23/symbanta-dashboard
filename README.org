@@ -352,7 +352,35 @@ Then, in the browser:
 
 The dashboard is tested with [[https://vitest.dev][Vitest]] and [[https://testing-library.com/docs/react-testing-library/intro][React Testing Library]] on a =jsdom= environment. The suite runs with =npm test= (=npm run test:watch= while developing, =npm run test:coverage= for a coverage report), or =maak test= to run it inside the Nix development shell exactly as CI does.
 
-Tests gate the deployment: =maak deploy=, the task Byggsteg runs for every push to =trunk=, starts with =maak test= and aborts before building or copying =dist= when the suite fails.
+Tests gate the deployment: =maak test= is what Byggsteg runs for every push to =trunk=, and the container workflow builds the image on the same push, so a failing suite is a red build and nothing is published.
+
+* Running it in a container
+
+The dashboard ships as an image: nginx carrying the built bundle, built from
+=Containerfile= (Node builds =dist/=, nginx serves it) and published to GitHub
+Packages by =.github/workflows/container.yml= on a =v*= tag as
+=ghcr.io/jjba23/symbanta-dashboard:<version>= and =:latest=.
+
+#+begin_src shell
+podman build -t localhost/symbanta-dashboard:latest .
+podman run --rm --network=host localhost/symbanta-dashboard:latest
+# =http://127.0.0.1:50056= serves the bundle; the port belongs to the reverse
+# proxy in front of it.
+#+end_src
+
+The image listens on =127.0.0.1:50056= and expects to share the host's network
+namespace, which is how heks-vps runs it: its =nginx= proxies
+=symbanta.jointhefreeworld.org= to that port.  The vhost the container carries
+(=packaging/container/nginx.conf=) is the one this project used to need on the
+host: an SPA fallback to =index.html= for every path that is not a file, and
+=no-cache= on =index.html= itself.
+
+=dist/= is baked into the image, so the API origin is a *build* argument:
+=VITE_API_BASE_URL= (empty by default, which keeps the production API the
+bundle was written against).
+
+The =deploy= task is gone with the static vhost: nothing copies =dist/= into
+/srv/symbanta.jointhefreeworld.org any more.
 
 What is covered:
 

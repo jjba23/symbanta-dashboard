@@ -17,6 +17,9 @@ jobs:
     name: 🧱 Byggsteg
     uses: jjba23/byggsteg-github/.github/workflows/byggsteg.yml@trunk
     with:
-      tasks: maak-test maak-deploy
+      # No `maak-deploy': the dashboard is an image now (`.github/workflows/container.yml'
+      # publishes it on a `v*' tag) and a server pulls it from GitHub Packages;
+      # nothing is copied into /srv/symbanta.jointhefreeworld.org any more.
+      tasks: maak-test
       timeout-minutes: 60
     secrets: inherit

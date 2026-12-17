@@ -10,14 +10,16 @@
   ;; line number.
   #:use-module (ice-9 regex)
   #:use-module ((ice-9 rdelim) #:select (read-line))
-  #:export (agents build default deploy test version version-check 
-            sync-version release))
+  #:export (agents build container-build container-push default test
+            version version-check sync-version release))
 
 ;; ====== Maak constants ======
 
-;; The absolute path to the directory where the main project files will be deployed.
-(define deploy-dir
-  "/srv/symbanta.jointhefreeworld.org")
+(define container-image-name
+  "localhost/symbanta-dashboard")
+
+(define container-registry
+  "ghcr.io/jjba23/symbanta-dashboard")
 
 ;; ====== Maak tasks ======
 
@@ -35,12 +37,40 @@
   "Default task to be run, list available tasks."
   (list-tasks))
 
-(define (deploy)
-  "Deploy the project, refusing to continue when the test suite fails."
-  (test)
-  (build)
-  (delete-file-recursively (~ "~a/*" deploy-dir) #:expand? #t)
-  (cp "dist/*" (~ "~a/" deploy-dir) #:expand? #t))
+;; ====== The container image ======
+
+;; The dashboard ships as an image now: nginx carrying the Vite bundle, built
+;; from `Containerfile' and published to GitHub Packages by
+;; `.github/workflows/container.yml' on a `v*' tag.  A server that runs it is
+;; heks-vps's `pull-app-images' job, which pulls `:latest' into the admin
+;; account's Podman storage; the `deploy' task that copied `dist/' into
+;; /srv/symbanta.jointhefreeworld.org is gone with the static vhost.
+
+(define (container-build)
+  "Build the dashboard's container image from the Containerfile in this checkout."
+  (let ((version (capture (~ "git describe --tags --abbrev=0")))
+        (version (string-trim-both version)))
+    (log-info "Building ~a:latest from Containerfile." container-image-name)
+    (run (list "podman" "build"
+               "--build-arg" (~ "VERSION=~a" version)
+               "-f" "Containerfile"
+               "-t" (~ "~a:latest" container-image-name)
+               ".")
+         #:verbose? #t)))
+
+(define (container-push)
+  "Push the image to GitHub Packages as `<registry>:<version>' and `:latest'."
+  (let* ((version (string-trim-both (capture "git describe --tags --abbrev=0")))
+         (version (if (string-prefix? "v" version) (substring version 1) version))
+         (release (~ "~a:~a" container-registry version))
+         (latest (~ "~a:latest" container-registry)))
+    (run (list "podman" "tag" (~ "~a:latest" container-image-name) release)
+         #:verbose? #t)
+    (run (list "podman" "tag" (~ "~a:latest" container-image-name) latest)
+         #:verbose? #t)
+    (run (list "podman" "push" release) #:verbose? #t)
+    (run (list "podman" "push" latest) #:verbose? #t)
+    (log-info "Pushed ~a and ~a." release latest)))
 
 ;; ====== Agent skills ======
 
